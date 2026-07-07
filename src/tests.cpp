@@ -376,3 +376,75 @@ TEST_CASE("Iteration 4: Blockers and Captures") {
         CHECK(out2.str() == expected);
     }
 }
+
+// ==========================================================================
+// 9. חוקי התנועה והאכילה של הרגלי (Iteration 5)
+// ==========================================================================
+TEST_CASE("Iteration 5: Pawn Movement and Capture Rules") {
+
+    SUBCASE("White Pawn movement and blocking forward") {
+        // לוח 3x3:
+        // שורה 0: .  .  .
+        // שורה 1: .  bR .   (צריח שחור חוסם ישירות את הרגלי הלבן מלצעוד קדימה)
+        // שורה 2: .  wP .   (רגלי לבן ב-2,1)
+        std::string boardStr = ". . .\n. bR .\n. wP .\n";
+        std::stringstream ss(boardStr);
+        Game game(ss);
+
+        // טסט 1: רגלי לבן מנסה לצעוד קדימה (למעלה) אל משבצת תפוסה (1,1) -> אמור להיחסם!
+        game.handleClick(150, 250); // בחירת wP ב-(2,1)
+        game.handleClick(150, 150); // ניסיון לצעוד ל-(1,1) שבו נמצא bR
+        
+        std::stringstream out1;
+        game.printBoard(out1);
+        CHECK(out1.str() == ". . .\n. bR .\n. wP .\n"); // הלוח לא השתנה
+
+        // טסט 2: רגלי לבן מנסה לקפוץ 2 משבצות קדימה ל-(0,1) -> אמור להיחסם! (לפי דרישות האיטרציה)
+        game.handleClick(150, 250); // בחירת wP ב-(2,1)
+        game.handleClick(150, 50);  // ניסיון לקפוץ ל-(0,1)
+        
+        std::stringstream out2;
+        game.printBoard(out2);
+        CHECK(out2.str() == ". . .\n. bR .\n. wP .\n"); // הלוח לא השתנה
+    }
+
+    SUBCASE("Black Pawn movement and diagonal capture") {
+        // לוח 3x3:
+        // שורה 0: .  bP .   (רגלי שחור ב-0,1)
+        // שורה 1: wR .  .   (צריח לבן ב-1,0 - נמצא באלכסון מהרגלי השחור)
+        // שורה 2: .  .  .
+        std::string boardStr = ". bP .\nwR . .\n. . .\n";
+        std::stringstream ss(boardStr);
+        Game game(ss);
+
+        // טסט 3: רגלי שחור מנסה לצעוד באלכסון למשבצת ריקה (1,2) -> אמור להיחסם!
+        game.handleClick(150, 50);  // בחירת bP ב-(0,1)
+        game.handleClick(250, 150); // ניסיון לזוז לאלכסון ריק ב-(1,2)
+        
+        std::stringstream out1;
+        game.printBoard(out1);
+        CHECK(out1.str() == ". bP .\nwR . .\n. . .\n"); // הלוח לא השתנה
+
+        // טסט 4: רגלי שחור מצעד צעד חוקי קדימה (למטה) למשבצת ריקה (1,1) -> אמור להצליח!
+        game.handleClick(150, 50);  // בחירת bP ב-(0,1)
+        game.handleClick(150, 150); // צעד ישר למטה ל-(1,1)
+        
+        std::stringstream out2;
+        game.printBoard(out2);
+        std::string expectedForward = ". . .\nwR bP .\n. . .\n";
+        CHECK(out2.str() == expectedForward);
+
+        // טסט 5: רגלי שחור (שנמצא עכשיו ב-1,1) מנסה לאכול באלכסון את ה-wR שנמצא ב-(1,0) -> לא חוקי (אותה שורה)
+        // בוא נבדוק אכילה אלכסונית תקנית מהמצב המקורי. נאתחל מחדש לשם הנוחות:
+        std::stringstream ss2(boardStr);
+        Game gameCapture(ss2);
+
+        gameCapture.handleClick(150, 50); // בחירת bP ב-(0,1)
+        gameCapture.handleClick(50, 150);  // אכילה באלכסון קדימה (למטה ושמאלה) אל (1,0) שבו נמצא wR
+        
+        std::stringstream out3;
+        gameCapture.printBoard(out3);
+        std::string expectedCapture = ". . .\nbP . .\n. . .\n"; // ה-wR נאכל והוחלף ב-bP
+        CHECK(out3.str() == expectedCapture);
+    }
+}
