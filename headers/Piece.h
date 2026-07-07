@@ -19,6 +19,7 @@ public:
     Side getSide() const;
     std::string getType() const;
     std::string toCanonicalString() const;
+    bool isValidMove(int fromR, int fromC, int toR, int toC) const;
 };
 
 #endif // PIECE_H

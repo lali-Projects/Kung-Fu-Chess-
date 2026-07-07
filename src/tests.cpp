@@ -236,3 +236,104 @@ TEST_CASE("Testing Game Logic and Move Management (Iteration 2)") {
         CHECK(output.str() == expectedOutput);
     }
 }
+
+TEST_CASE("Testing Piece Movement Patterns (Iteration 3) - Clean Layouts") {
+
+    SUBCASE("King Validation") {
+        // מלך בודד במרכז הלוח
+        std::string boardStr = ". . .\n. wK .\n. . .\n";
+        std::stringstream ss(boardStr);
+        Game game(ss);
+
+        // נבחר את המלך ב-(1,1) -> פיקסלים (150, 150)
+        game.handleClick(150, 150);
+        // מהלך חוקי: משבצת אחת ימינה ל-(1,2) -> פיקסלים (250, 150)
+        game.handleClick(250, 150);
+
+        std::stringstream out;
+        game.printBoard(out);
+        CHECK(out.str() == ". . .\n. . wK\n. . .\n");
+
+        // נבחר אותו שוב במיקומו החדש (1,2) -> (250, 150)
+        game.handleClick(250, 150);
+        // מהלך לא חוקי: קפיצה של 2 משבצות שמאלה ל-(1,0) -> (50, 150)
+        game.handleClick(50, 150);
+
+        std::stringstream out2;
+        game.printBoard(out2);
+        // הלוח לא השתנה!
+        CHECK(out2.str() == ". . .\n. . wK\n. . .\n");
+    }
+
+    SUBCASE("Rook Validation") {
+        std::string boardStr = "wR . .\n. . .\n. . .\n";
+        std::stringstream ss(boardStr);
+        Game game(ss);
+
+        // נבחר צריח ב-(0,0) -> (50, 50)
+        game.handleClick(50, 50);
+        // מהלך לא חוקי: אלכסון ל-(1,1) -> (150, 150)
+        game.handleClick(150, 150);
+
+        std::stringstream out1;
+        game.printBoard(out1);
+        CHECK(out1.str() == "wR . .\n. . .\n. . .\n");
+
+        // נבחר צריח ב-(0,0) -> (50, 50)
+        game.handleClick(50, 50);
+        // מהלך חוקי: קו ישר למטה ל-(2,0) -> (50, 250)
+        game.handleClick(50, 250);
+
+        std::stringstream out2;
+        game.printBoard(out2);
+        CHECK(out2.str() == ". . .\n. . .\nwR . .\n");
+    }
+
+    SUBCASE("Bishop Validation") {
+        std::string boardStr = "wB . .\n. . .\n. . .\n";
+        std::stringstream ss(boardStr);
+        Game game(ss);
+
+        // נבחר רץ ב-(0,0) -> (50, 50)
+        game.handleClick(50, 50);
+        // מהלך לא חוקי: קו ישר הצידה ל-(0,2) -> (250, 50)
+        game.handleClick(250, 50);
+
+        std::stringstream out1;
+        game.printBoard(out1);
+        CHECK(out1.str() == "wB . .\n. . .\n. . .\n");
+
+        // נבחר רץ ב-(0,0) -> (50, 50)
+        game.handleClick(50, 50);
+        // מהלך חוקי: אלכסון ל-(2,2) -> (250, 250)
+        game.handleClick(250, 250);
+
+        std::stringstream out2;
+        game.printBoard(out2);
+        CHECK(out2.str() == ". . .\n. . .\n. . wB\n");
+    }
+
+    SUBCASE("Knight Validation") {
+        std::string boardStr = "wN . .\n. . .\n. . .\n";
+        std::stringstream ss(boardStr);
+        Game game(ss);
+
+        // נבחר פרש ב-(0,0) -> (50, 50)
+        game.handleClick(50, 50);
+        // מהלך לא חוקי: צעד אחד באלכסון ל-(1,1) -> (150, 150)
+        game.handleClick(150, 150);
+
+        std::stringstream out1;
+        game.printBoard(out1);
+        CHECK(out1.str() == "wN . .\n. . .\n. . .\n");
+
+        // נבחר פרש ב-(0,0) -> (50, 50)
+        game.handleClick(50, 50);
+        // מהלך חוקי: צעד L ל-(2,1) [שתי שורות למטה, עמודה אחת ימינה] -> (150, 250)
+        game.handleClick(150, 250);
+
+        std::stringstream out2;
+        game.printBoard(out2);
+        CHECK(out2.str() == ". . .\n. . .\n. wN .\n");
+    }
+}

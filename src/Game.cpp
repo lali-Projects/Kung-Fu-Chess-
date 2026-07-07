@@ -28,6 +28,12 @@ void Game::handleClick(int x, int y) {
         selectedRow = r;
         selectedCol = c;
     } else {
+        if (!selectedPiece->isValidMove(selectedRow, selectedCol, r, c)) {
+            // אם המהלך אינו חוקי לתבנית התנועה שלו, מאפסים את הבחירה ויוצאים מיד
+            selectedRow = -1;
+            selectedCol = -1;
+            return; 
+        }
         // ביצוע מהלך בלוח
         board.setPieceAt(r, c, selectedPiece);
         board.setPieceAt(selectedRow, selectedCol, nullptr);
