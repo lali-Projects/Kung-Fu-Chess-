@@ -81,17 +81,36 @@ std::ostream& operator<<(std::ostream& os, const Board& board) {
 std::vector<std::string> Board::readRawLines(std::istream& is) {
     std::string line;
     std::vector<std::string> lines;
+    
     while (std::getline(is, line)) {
-        if (line.empty() || line == "Board:") continue;
-        if (line.find("Commands:") != std::string::npos) break; // עצירה פקודות
+        // 1. אם השורה ריקה, נדלג
+        if (line.empty()) continue;
+
+        // 2. בדיקה קריטית: האם הגענו לחלק של הפקודות? 
+        // אם המילה Commands קיימת בשורה, עוצרים מיד (break) ולא מכניסים אותה לוקטור!
+        if (line.find("Commands:") != std::string::npos) {
+            break;
+        }
+
+        // 3. דילוג על כותרת הלוח
+        if (line.find("Board:") != std::string::npos) {
+            continue;
+        }
+
+        // 4. רק שורות לוח אמיתיות נכנסות לכאן
         lines.push_back(std::move(line));
     }
+    
     return lines;
 }
 
 // פונקציה 2: בודקת ומחשבת מימדים, זורקת שגיאה אם יש חוסר התאמה
 void Board::validateRowWidths(const std::vector<std::string>& lines) {
+    if (lines.empty()) return;
+
+    // חובה לאפס את המשתנים לפני החישוב!
     this->rows = lines.size();
+    this->cols = 0; 
     
     // חישוב עמודות לפי שורה ראשונה
     std::stringstream first(lines[0]);
@@ -104,6 +123,9 @@ void Board::validateRowWidths(const std::vector<std::string>& lines) {
         int current_cols = 0;
         while (ss >> dummy) current_cols++;
         
+        // אם השורה ריקה מתוכן ממשי (current_cols == 0), נדלג עליה
+        if (current_cols == 0) continue; 
+
         if (current_cols != this->cols) {
             std::cout << "ERROR ROW_WIDTH_MISMATCH\n";
             exit(0);

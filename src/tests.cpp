@@ -3,6 +3,7 @@
 #include "Position.h"
 #include "Piece.h"
 #include "Board.h"
+#include <Game.h>
 
 // ==========================================================================
 // 1. בדיקות עבור מחלקת הכלי (Piece Class)
@@ -171,4 +172,67 @@ TEST_CASE("Testing Board initialization from input stream (Iteration 1)") {
     
     // נוודא שהפלט שהודפס זהה לחלוטין לקלט שקיבלנו
     CHECK(outputStream.str() == mockInput);
+}
+
+TEST_CASE("Testing Game Logic and Move Management (Iteration 2)") {
+    
+    // נכין לוח בסיסי בגודל 3x3 עם שני כלים לבנים בדומה לטסט 4 של ה-VPL
+   std::string mockBoard = "wR . wK\n. . .\n. . .\n";
+    
+    SUBCASE("Test 1 & 4: Selection, Friendly Replace, and Movement") {
+        std::stringstream ss(mockBoard);
+        Game game(ss); // אתחול המשחק מהקלט המדומה
+
+        // 1. לחיצה על (50, 50) -> משבצת (0,0) -> אמור לבחור את ה-wR
+        game.handleClick(50, 50);
+
+        // 2. לחיצה על (250, 50) -> משבצת (0,2) -> יש שם כלי ידידותי (wK)
+        // לפי הדרישה: הבחירה אמורה להתחלף ל-wK (ולא לבצע תנועה!)
+        game.handleClick(250, 50);
+
+        // 3. לחיצה על (250, 150) -> משבצת (1,2) -> משבצת ריקה
+        // ה-wK הנבחר אמור לזוז לשם, והבחירה אמורה להתאפס
+        game.handleClick(250, 150);
+
+        // נבדוק שהלוח המעודכן נראה בדיוק כפי שה-VPL מצפה בטסט 4
+        std::stringstream output;
+        game.printBoard(output);
+        
+        std::string expectedOutput = "wR . .\n. . wK\n. . .\n";
+        CHECK(output.str() == expectedOutput);
+    }
+
+    SUBCASE("Test 2: Clicking empty cell does not select") {
+        std::stringstream ss(mockBoard);
+        Game game(ss);
+
+        // לחיצה על משבצת ריקה (150, 150) -> משבצת (1,1) כשאין בחירה
+        game.handleClick(150, 150);
+        // לחיצה על עוד משבצת ריקה -> לא אמור לקרות כלום
+        game.handleClick(250, 250);
+
+        // הלוח אמור להישאר ללא שום שינוי
+        std::stringstream output;
+        game.printBoard(output);
+        std::string expectedOutput = "wR . wK\n. . .\n. . .\n";
+        CHECK(output.str() == expectedOutput);
+    }
+
+    SUBCASE("Test 3: Clicking outside board is ignored") {
+        std::stringstream ss(mockBoard);
+        Game game(ss);
+
+        // נבחר את ה-wR ב-(0,0)
+        game.handleClick(50, 50);
+
+        // נלחץ מחוץ לגבולות הלוח (הלוח הוא 3x3, כלומר עד 300 פיקסלים)
+        game.handleClick(350, 50);  // עמודה 3 (מחוץ ללוח)
+        game.handleClick(-10, 50);  // קואורדינטה שלילית
+
+        // הלוח אמור להישאר ללא שינוי (הכלי לא זז בגלל הלחיצות השגויות)
+        std::stringstream output;
+        game.printBoard(output);
+        std::string expectedOutput = "wR . wK\n. . .\n. . .\n";
+        CHECK(output.str() == expectedOutput);
+    }
 }
