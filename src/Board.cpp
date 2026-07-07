@@ -77,6 +77,31 @@ std::ostream& operator<<(std::ostream& os, const Board& board) {
     return os;
 }
 
+bool Board::isPathClear(int fromR, int fromC, int toR, int toC) const {
+    // אם זזים רק משבצת אחת, אין "משבצות בדרך" ולכן המסלול תמיד פנוי
+    if (std::abs(toR - fromR) <= 1 && std::abs(toC - fromC) <= 1) {
+        return true;
+    }
+
+    // קביעת כיוון הצעד (1, 0, או 1-)
+    int stepR = (toR > fromR) ? 1 : ((toR < fromR) ? -1 : 0);
+    int stepC = (toC > fromC) ? 1 : ((toC < fromC) ? -1 : 0);
+
+    int currR = fromR + stepR;
+    int currC = fromC + stepC;
+
+    // סריקת המסלול צעד אחר צעד עד שמגיעים למשבצת היעד
+    while (currR != toR || currC != toC) {
+        if (getPieceAt(currR, currC) != nullptr) {
+            return false; // נמצא חוסם בדרך!
+        }
+        currR += stepR;
+        currC += stepC;
+    }
+
+    return true; // המסלול פנוי מחוסמים
+}
+
 //פונקציות עזר
 std::vector<std::string> Board::readRawLines(std::istream& is) {
     std::string line;
@@ -142,3 +167,4 @@ bool Board::isValidToken(const std::string& token) const {
     return (type == 'K' || type == 'Q' || type == 'R' || 
             type == 'B' || type == 'N' || type == 'P');
 }
+

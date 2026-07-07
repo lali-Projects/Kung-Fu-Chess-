@@ -337,3 +337,42 @@ TEST_CASE("Testing Piece Movement Patterns (Iteration 3) - Clean Layouts") {
         CHECK(out2.str() == ". . .\n. . .\n. wN .\n");
     }
 }
+
+// ==========================================================================
+// 8. חוסמים בדרך ואכילת כלי אויב (Iteration 4)
+// ==========================================================================
+TEST_CASE("Iteration 4: Blockers and Captures") {
+    
+    SUBCASE("Rook should be blocked by a piece in path") {
+        std::string boardStr = "wR wP .\n. . .\n. . .\n";
+        std::stringstream ss(boardStr);
+        Game game(ss);
+
+        game.handleClick(50, 50);   // בחירת צריח ב-(0,0)
+        game.handleClick(250, 50);  // ניסיון לעבור ל-(0,2) דרך ה-wP החוסם -> אמור להיכשל
+        
+        std::stringstream out1;
+        game.printBoard(out1);
+        CHECK(out1.str() == "wR wP .\n. . .\n. . .\n"); // הלוח נשאר זהה
+    }
+
+    SUBCASE("Knight should jump over blockers and capture enemy") {
+        // לוח 3x3 ייעודי לפרש:
+        // שורה 0: wN .  .
+        // שורה 1: bP bP .  (כלים חוסמים באמצע)
+        // שורה 2: .  bB .  (הרץ השחור ב-2,1 נמצא בדיוק במרחק L חוקי של 2 שורות למטה, 1 ימינה)
+        std::string knightBoardStr = "wN . .\nbP bP .\n. bB .\n";
+        std::stringstream ssKnight(knightBoardStr);
+        Game gameKnight(ssKnight);
+
+        gameKnight.handleClick(50, 50);    // בחירת פרש ב-(0,0)
+        gameKnight.handleClick(150, 250);  // מהלך L חוקי ל-(2,1) [שורה 2, עמודה 1] לקואורדינטת ה-bB
+        
+        std::stringstream out2;
+        gameKnight.printBoard(out2);
+        
+        // הפרש דילג בהצלחה מעל ה-bP, ואכל את ה-bB
+        std::string expected = ". . .\nbP bP .\n. wN .\n";
+        CHECK(out2.str() == expected);
+    }
+}

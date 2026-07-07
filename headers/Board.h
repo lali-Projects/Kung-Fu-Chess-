@@ -24,7 +24,8 @@ public:
 
     std::shared_ptr<Piece> getPieceAt(int r, int c) const;
     void setPieceAt(int r, int c, std::shared_ptr<Piece> piece);
-
+    bool isPathClear(int fromR, int fromC, int toR, int toC) const;
+    
    friend std::ostream& operator<<(std::ostream& os, const Board& board);
 };
 

@@ -24,17 +24,29 @@ void Game::handleClick(int x, int y) {
     auto selectedPiece = board.getPieceAt(selectedRow, selectedCol);
 
     if (clickedPiece != nullptr && clickedPiece->getSide() == selectedPiece->getSide()) {
-        // החלפת בחירה
+        // החלפת בחירה ( Friendly Replace )
         selectedRow = r;
         selectedCol = c;
     } else {
-        if (!selectedPiece->isValidMove(selectedRow, selectedCol, r, c)) {
-            // אם המהלך אינו חוקי לתבנית התנועה שלו, מאפסים את הבחירה ויוצאים מיד
+        // 1. בדיקת חוקיות התנועה הבסיסית של הכלי (מאיטרציה 3)
+        
+  if (!selectedPiece->isValidMove(selectedRow, selectedCol, r, c)) {
             selectedRow = -1;
             selectedCol = -1;
-            return; 
+            return;
         }
-        // ביצוע מהלך בלוח
+
+        // 2. בדיקת חוסמים בדרך (איטרציה 4) - פרש (N) מדלג מעל חוסמים ולכן לא נבדק
+        if (selectedPiece->getType() != "N") {
+            if (!board.isPathClear(selectedRow, selectedCol, r, c)) {
+                // יש חוסם בדרך! המהלך מבוטל
+                selectedRow = -1;
+                selectedCol = -1;
+                return;
+            }
+        }
+
+        // 3. ביצוע המהלך / אכילה (אם הגענו לכאן, המסלול פנוי ומשבצת היעד ריקה או עם כלי יריב)
         board.setPieceAt(r, c, selectedPiece);
         board.setPieceAt(selectedRow, selectedCol, nullptr);
 
