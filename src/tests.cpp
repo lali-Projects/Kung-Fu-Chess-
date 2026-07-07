@@ -143,3 +143,32 @@ TEST_CASE("Testing Board Boundaries (Robustness)") {
         CHECK(board.getPieceAt(0, 0) == nullptr);
     }
 }
+
+TEST_CASE("Testing Board initialization from input stream (Iteration 1)") {
+    // 1. נכין מחרוזת טקסט שמדמה קלט של VPL (לוח בגודל 3x3)
+    std::string mockInput = "wK . bP\n. wN .\n. . bK\n";
+    std::stringstream ss(mockInput);
+
+    // 2. נפעיל את הבנאי החדש שלנו באמצעות זרם המחרוזת
+    Board board(ss);
+
+    // 3. בדיקת המימדים שהוסקו (Infer Dimensions)
+    CHECK(board.getRows() == 3);
+    CHECK(board.getCols() == 3);
+
+    // 4. בדיקה שהכלים נוצרו והונחו במקומות הנכונים
+    CHECK(board.getPieceAt(0, 0) != nullptr); // יש כלי ב-0,0
+    CHECK(board.getPieceAt(0, 0)->toCanonicalString() == "wK"); // והוא מלך לבן
+    
+    CHECK(board.getPieceAt(0, 1) == nullptr); // משבצת ריקה ב-0,1
+    
+    CHECK(board.getPieceAt(2, 2) != nullptr); // יש כלי ב-2,2
+    CHECK(board.getPieceAt(2, 2)->toCanonicalString() == "bK"); // והוא מלך שחור
+
+    // 5. בדיקת אופרטור ההדפסה הקנונית
+    std::stringstream outputStream;
+    outputStream << board; // נדפיס את הלוח לתוך זרם טקסט
+    
+    // נוודא שהפלט שהודפס זהה לחלוטין לקלט שקיבלנו
+    CHECK(outputStream.str() == mockInput);
+}
