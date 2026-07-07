@@ -1,0 +1,145 @@
+#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
+#include "doctest.h"
+#include "Position.h"
+#include "Piece.h"
+#include "Board.h"
+
+// ==========================================================================
+// 1. בדיקות עבור מחלקת הכלי (Piece Class)
+//    המטרה: לוודא שהכלי שומר נתונים נכון ומחזיר ייצוג טקסטואלי מדויק עבור ה-VPL.
+// ==========================================================================
+TEST_CASE("Testing Piece Class") {
+    
+    // אתחול: יוצרים שני כלים לבדיקה - מלך לבן וחייל שחור
+    Piece whiteKing(Side::WHITE, "K");
+    Piece blackPawn(Side::BLACK, "P");
+
+    // תת-בדיקה 1: בדיקת פונקציות הגישה (Getters)
+    SUBCASE("Getters should return correct values") {
+        // מוודאים שהמלך הלבן אכן מחזיר שהוא שייך לצד הלבן ושהסוג שלו הוא "K"
+        CHECK(whiteKing.getSide() == Side::WHITE);
+        CHECK(whiteKing.getType() == "K");
+        
+        // מוודאים שהחייל השחור אכן מחזיר שהוא שייך לצד השחור ושהסוג שלו הוא "P"
+        CHECK(blackPawn.getSide() == Side::BLACK);
+        CHECK(blackPawn.getType() == "P");
+    }
+
+    // תת-בדיקה 2: בדיקת הפלט הקנוני (הייצוג הטקסטואלי של הכלי)
+    SUBCASE("Canonical string conversion should be correct") {
+        // ה-VPL מצפה לקבל סימון כמו wK (White King) או bP (Black Pawn).
+        // בדיקה זו מוודאת שאין שגיאות כתיב או באגים בשרשור הסטרינג של הפונקציה.
+        CHECK(whiteKing.toCanonicalString() == "wK");
+        CHECK(blackPawn.toCanonicalString() == "bP");
+    }
+}
+
+// ==========================================================================
+// 2. בדיקות עבור אתחול הלוח (Board Initialization)
+//    המטרה: לוודא שלוח חדש נבנה במימדים הנכונים ושהוא ריק לחלוטין מכלים.
+// ==========================================================================
+TEST_CASE("Testing Board Class Initialization") {
+    
+    // אתחול: מייצרים לוח סטנדרטי בגודל 8 על 8
+    Board board(8, 8);
+
+    // תת-בדיקה 1: בדיקת מימדי הלוח
+    SUBCASE("Dimensions should be initialized correctly") {
+        // מוודאים שהלוח באמת שמר את המימדים 8x8 שהזנו לו בבנאי
+        CHECK(board.getRows() == 8);
+        CHECK(board.getCols() == 8);
+    }
+
+    // תת-בדיקה 2: בדיקה שהלוח ריק
+    SUBCASE("New board should be completely empty (all nullptrs)") {
+        // רצים בלולאה כפולה על כל משבצת ומשבצת בלוח (מ-0,0 עד 7,7)
+        // ומוודאים שכולן מחזירות nullptr (כלומר, אין אף כלי על הלוח באתחול)
+        for (int r = 0; r < board.getRows(); ++r) {
+            for (int c = 0; c < board.getCols(); ++c) {
+                CHECK(board.getPieceAt(r, c) == nullptr);
+            }
+        }
+    }
+}
+
+// ==========================================================================
+// 3. בדיקות מניפולציה (Piece Manipulation)
+//    המטרה: לוודא שפעולות ההשמה, הקריאה וההסרה של כלים מהמטריצה עובדות.
+// ==========================================================================
+TEST_CASE("Testing Board Piece Manipulation (Set/Get/Remove)") {
+    
+    // אתחול: מייצרים לוח קטן של 4x4 ומצביע חכם לפרש לבן (Knight)
+    Board board(4, 4);
+    auto knight = std::make_shared<Piece>(Side::WHITE, "N");
+
+    // תת-בדיקה 1: השמה וקריאה רגילה
+    SUBCASE("Setting and getting a piece") {
+        // מציבים את הפרש במשבצת [1, 2]
+        board.setPieceAt(1, 2, knight);
+        
+        // מוודאים שכשנבקש את משבצת [1, 2] נקבל בדיוק את אותו הפרש
+        CHECK(board.getPieceAt(1, 2) == knight);
+        // מוודאים שמשבצת סמוכה שלא נגענו בה ([1, 3]) נשארה ריקה
+        CHECK(board.getPieceAt(1, 3) == nullptr);
+    }
+
+    // תת-בדיקה 2: דריסת כלי (מכניקת "אכילה")
+    SUBCASE("Overwriting a piece") {
+        // שמים את הפרש במשבצת [1, 2]
+        board.setPieceAt(1, 2, knight);
+        
+        // מייצרים כלי חדש - מלכה שחורה (Queen)
+        auto queen = std::make_shared<Piece>(Side::BLACK, "Q");
+        
+        // דורסים את המשבצת עם המלכה השחורה (כמו מהלך אכילה בשחמט)
+        board.setPieceAt(1, 2, queen);
+        
+        // מוודאים שכעת המלכה היא זו שנמצאת שם, והפרש כבר לא שם
+        CHECK(board.getPieceAt(1, 2) == queen);
+    }
+
+    // תת-בדיקה 3: הסרת כלי מהלוח
+    SUBCASE("Removing a piece by setting nullptr") {
+        // שמים את הפרש במשבצת [1, 2] ומוודאים שהוא שם
+        board.setPieceAt(1, 2, knight);
+        CHECK(board.getPieceAt(1, 2) == knight);
+
+        // מציבים nullptr באותה משבצת (ההגדרה של פינוי משבצת במשחק שלנו)
+        board.setPieceAt(1, 2, nullptr);
+        
+        // מוודאים שהמשבצת חזרה להיות ריקה לחלוטין
+        CHECK(board.getPieceAt(1, 2) == nullptr);
+    }
+}
+
+// ==========================================================================
+// 4. בדיקת חוסן וגבולות הלוח (Boundaries & Robustness)
+//    המטרה: לוודא שהקוד מוגן מפני חריגות מהמטריצה (מניעת קריסות מסוג Segfault).
+// ==========================================================================
+TEST_CASE("Testing Board Boundaries (Robustness)") {
+    
+    // אתחול: לוח קטן של 3x3 (אינדקסים חוקיים הם רק 0, 1, 2) וחייל לבן
+    Board board(3, 3);
+    auto pawn = std::make_shared<Piece>(Side::WHITE, "P");
+
+    // תת-בדיקה 1: ניסיון קריאה מחוץ לגבולות
+    SUBCASE("Getting outside boundaries should safely return nullptr") {
+        // שולחים אינדקסים שליליים או גדולים מדי (באינדקס 3 הלוח כבר נגמר)
+        // הקוד של getPieceAt אמור לזהות את זה ולהחזיר nullptr במקום לקרוס
+        CHECK(board.getPieceAt(-1, 0) == nullptr);
+        CHECK(board.getPieceAt(0, -1) == nullptr);
+        CHECK(board.getPieceAt(3, 0) == nullptr); 
+        CHECK(board.getPieceAt(0, 3) == nullptr);
+    }
+
+    // תת-בדיקה 2: ניסיון כתיבה מחוץ לגבולות
+    SUBCASE("Setting outside boundaries should not crash the program") {
+        // מנסים להציב כלי במיקומים לא חוקיים (-1 או 5 בלוח של 3x3)
+        // פונקציית setPieceAt אמורה לעצור ב-if שלה, להתעלם מהבקשה ולא לקרוס
+        board.setPieceAt(-1, 0, pawn);
+        board.setPieceAt(5, 5, pawn);
+        
+        // מוודאים שהלוח עצמו לא השתבש או "התלכלך" במשבצת לגיטימית (כמו 0,0) בעקבות הפעולה
+        CHECK(board.getPieceAt(0, 0) == nullptr);
+    }
+}
