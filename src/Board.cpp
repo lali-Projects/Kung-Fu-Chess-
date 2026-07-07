@@ -1,41 +1,23 @@
 #include "Board.h"
 #include <sstream>
+#include <iostream>
 
 Board::Board(int r, int c) : rows(r), cols(c) {
     grid.resize(rows, std::vector<std::shared_ptr<Piece>>(cols, nullptr));
 }
 
 Board::Board(std::istream& is) {
-    std::string line;
-    std::vector<std::string> lines;
-
-    // שלב 1: קריאת השורות הגולמיות מהקלט
-    while (std::getline(is, line)) {
-        if (line.empty()) continue; // דילוג על שורות ריקות
-        lines.push_back(std::move(line)); // std::move מונע העתקה כבדה של המחרוזת
-    }
-
+    // 1. קריאת השורות הרלוונטיות בלבד
+    auto lines = readRawLines(is);
     if (lines.empty()) return;
 
-    // שלב 2: הסקת המימדים (Infer Dimensions)
-    this->rows = lines.size();
-    
-    // ספירת העמודות לפי השורה הראשונה
-    std::stringstream firstLineStream(lines[0]);
-    std::string dummyToken;
-    this->cols = 0;
-    while (firstLineStream >> dummyToken) {
-        this->cols++;
-    }
+    // 2. ולידציה של אחידות השורות
+    validateRowWidths(lines);
 
-    // שלב 3: הקצאת המטריצה הסופית בדיוק בגודל שהתגלה
-    // נניח שאתה משתמש ב-shared_ptr או unique_ptr, הקוד מקצה את המקומות ומאפס אותם
-    this->grid.resize(this->rows);
-    for (int r = 0; r < this->rows; ++r) {
-        this->grid[r] = std::vector<std::shared_ptr<Piece>>(this->cols, nullptr);
-    }
+    // 3. הקצאת המטריצה
+    this->grid.assign(this->rows, std::vector<std::shared_ptr<Piece>>(this->cols, nullptr));
 
-    // שלב 4: פענוח ויצירת הכלים ישירות לתוך המטריצה
+    // 4. אכלוס הלוח
     for (int r = 0; r < this->rows; ++r) {
         std::stringstream ss(lines[r]);
         std::string token;
@@ -43,12 +25,12 @@ Board::Board(std::istream& is) {
 
         while (ss >> token && c < this->cols) {
             if (token != ".") {
-                // פירוק לצבע וסוג הכלי
+                if (!isValidToken(token)) {
+                    std::cout << "ERROR UNKNOWN_TOKEN\n";
+                    exit(0);
+                }
                 Side side = (token[0] == 'w') ? Side::WHITE : Side::BLACK;
-                std::string type = token.substr(1);
-                
-                // יצירת הכלי והשמתו ישירות בלוח
-                this->setPieceAt(r, c, std::make_shared<Piece>(side, std::move(type)));
+                this->setPieceAt(r, c, std::make_shared<Piece>(side, token.substr(1)));
             }
             c++;
         }
@@ -93,4 +75,48 @@ std::ostream& operator<<(std::ostream& os, const Board& board) {
         os << "\n"; 
     }
     return os;
+}
+
+//פונקציות עזר
+std::vector<std::string> Board::readRawLines(std::istream& is) {
+    std::string line;
+    std::vector<std::string> lines;
+    while (std::getline(is, line)) {
+        if (line.empty() || line == "Board:") continue;
+        if (line.find("Commands:") != std::string::npos) break; // עצירה פקודות
+        lines.push_back(std::move(line));
+    }
+    return lines;
+}
+
+// פונקציה 2: בודקת ומחשבת מימדים, זורקת שגיאה אם יש חוסר התאמה
+void Board::validateRowWidths(const std::vector<std::string>& lines) {
+    this->rows = lines.size();
+    
+    // חישוב עמודות לפי שורה ראשונה
+    std::stringstream first(lines[0]);
+    std::string dummy;
+    while (first >> dummy) this->cols++;
+
+    // בדיקה מול שאר השורות
+    for (size_t r = 1; r < lines.size(); ++r) {
+        std::stringstream ss(lines[r]);
+        int current_cols = 0;
+        while (ss >> dummy) current_cols++;
+        
+        if (current_cols != this->cols) {
+            std::cout << "ERROR ROW_WIDTH_MISMATCH\n";
+            exit(0);
+        }
+    }
+}
+
+// פונקציה 3: בודקת אם הטוקן חוקי בשחמט
+bool Board::isValidToken(const std::string& token) const {
+    if (token.length() != 2) return false;
+    if (token[0] != 'w' && token[0] != 'b') return false;
+    
+    char type = token[1];
+    return (type == 'K' || type == 'Q' || type == 'R' || 
+            type == 'B' || type == 'N' || type == 'P');
 }

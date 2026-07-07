@@ -11,6 +11,9 @@ private:
     int cols;
     std::vector<std::vector<std::shared_ptr<Piece>>> grid;
 
+     std::vector<std::string> readRawLines(std::istream& is);
+    void validateRowWidths(const std::vector<std::string>& lines);
+    bool isValidToken(const std::string& token) const;
 public:
     Board(int r, int c);
    explicit Board(std::istream& is);
