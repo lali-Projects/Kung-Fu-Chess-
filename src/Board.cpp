@@ -1,4 +1,4 @@
-#include "Board.h"
+#include "Board.hpp"
 #include <sstream>
 #include <stdexcept>
 
@@ -89,27 +89,34 @@ bool Board::isPathClear(int fromR, int fromC, int toR, int toC) const {
 std::vector<std::string> Board::readRawLines(std::istream& is) {
     std::vector<std::string> lines;
     std::string line;
-    bool readingBoard = false;
+    
+    // נתחיל ב-false כברירת מחדל עבור פורמט ה-VPL
+    bool readingBoard = false; 
 
-    // קריאת שורות עד שנגמר הקלט או עד שיוצאים מפורשות
     while (std::getline(is, line)) {
-        // 1. ניקוי שורות ריקות או רווחים מיותרים
-        if (line.empty()) continue;
-        if (line.find_first_not_of(" \t\r\n") == std::string::npos) continue;
-
-        // 2. זיהוי תחילת הלוח
-        if (line.find("Board:") != std::string::npos) {
-            readingBoard = true;
+        // 1. ניקוי שורות ריקות או רווחים לבנים
+        if (line.empty() || line.find_first_not_of(" \t\r\n") == std::string::npos) {
             continue;
         }
 
-        // 3. קריטי ל-VPL: אם הגענו לפקודות, הלוח הסתיים! 
-        // אנו עוצרים את הלולאה ולא נוגעים בשאר הקלט, כדי שה-Game/main יוכלו לקרוא אותו
+        // 2. זיהוי כותרות וניהול מצבי קריאה
+        if (line.find("Board:") != std::string::npos) {
+            readingBoard = true;
+            continue; // מדלגים על שורת הכותרת עצמה
+        }
+        
         if (line.find("Commands:") != std::string::npos) {
-            break;
+            break; // עצירה קריטית עבור ה-VPL כדי לא לבלוע את הפקודות
         }
 
-        // 4. רק שורות לוח אמיתיות נכנסות למערך
+        // 3. הגנת חוסן (Robustness) עבור הטסטים המקומיים:
+        // אם מצאנו שורה עם תוכן, ואנחנו לא במצב קריאה, ועדיין לא אספנו כלום -
+        // זה אומר שהקלט הוא לוח נקי ללא כותרת "Board:" (כמו בטסט 5)
+        if (!readingBoard && lines.empty()) {
+            readingBoard = true;
+        }
+
+        // 4. איסוף השורה במידה ואנחנו במצב קריאה
         if (readingBoard) {
             lines.push_back(line);
         }
@@ -119,7 +126,12 @@ std::vector<std::string> Board::readRawLines(std::istream& is) {
 }
 
 void Board::validateRowWidths(const std::vector<std::string>& lines) {
-    if (lines.empty()) return;
+    if (lines.empty()) 
+   {
+    this->rows = 0;
+        this->cols = 0;
+        throw std::runtime_error("ROW_WIDTH_MISMATCH");
+   }
 
     this->rows = lines.size();
     this->cols = 0; 

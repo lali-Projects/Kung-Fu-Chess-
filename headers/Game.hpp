@@ -1,7 +1,7 @@
 #ifndef GAME_H
 #define GAME_H
 
-#include "Board.h"
+#include "Board.hpp"
 #include <iostream>
 
 class Game {

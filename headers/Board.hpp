@@ -4,7 +4,7 @@
 #include <vector>
 #include <memory>
 #include <iostream>
-#include "Piece.h"
+#include "Piece.hpp"
 
 class Board {
 private:

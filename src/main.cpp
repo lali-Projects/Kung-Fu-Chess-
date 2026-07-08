@@ -1,6 +1,6 @@
-#include "Board.h"
+#include "Board.hpp"
 #include <iostream>
-#include "Game.h"
+#include "Game.hpp"
 
 int main() {
     // איטרציה1

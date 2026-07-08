@@ -1,9 +1,9 @@
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
-#include "doctest.h"
-#include "Position.h"
-#include "Piece.h"
-#include "Board.h"
-#include "Game.h"
+#include "doctest.hpp"
+#include "Position.hpp"
+#include "Piece.hpp"
+#include "Board.hpp"
+#include "Game.hpp"
 #include <sstream>
 
 // ==========================================================================
