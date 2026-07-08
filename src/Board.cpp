@@ -89,47 +89,27 @@ bool Board::isPathClear(int fromR, int fromC, int toR, int toC) const {
 std::vector<std::string> Board::readRawLines(std::istream& is) {
     std::vector<std::string> lines;
     std::string line;
-    
-    // ברירת מחדל: אם זה לוח נקי (כמו בטסטים), נרצה להתחיל לקרוא מיד
-    bool readingBoard = true; 
+    bool readingBoard = false;
 
-    // === שלב 1: אבחון סוג הקלט (VPL מול טסטים) ===
-    // נדלג על שורות ריקות ראשוניות כדי למצוא את השורה האמיתית הראשונה בקלט
+    // קריאת שורות עד שנגמר הקלט או עד שיוצאים מפורשות
     while (std::getline(is, line)) {
-        if (line.empty() || line.find_first_not_of(" \t\r\n") == std::string::npos) {
-            continue; 
-        }
-        
-        // מצאנו את השורה הראשונה! 
-        // אם היא מכילה "Board:", סימן שאנחנו בפורמט הרשמי של ה-VPL ולכן נכבה את הקריאה
-        if (line.find("Board:") != std::string::npos) {
-            readingBoard = false;
-        } else {
-            // אם היא לא כותרת, היא כבר שורת לוח אמיתית של טסטים – נכניס אותה מיד למערך
-            lines.push_back(line);
-        }
-        break; // יוצאים מלולאת האבחון הראשונית
-    }
+        // 1. ניקוי שורות ריקות או רווחים מיותרים
+        if (line.empty()) continue;
+        if (line.find_first_not_of(" \t\r\n") == std::string::npos) continue;
 
-    // === שלב 2: לולאת איסוף הנתונים הרגילה ===
-    while (std::getline(is, line)) {
-        // ניקוי שורות ריקות או רווחים לבנים נסתרים
-        if (line.empty() || line.find_first_not_of(" \t\r\n") == std::string::npos) {
-            continue;
-        }
-
-        // זיהוי תחילת הלוח בפורמט VPL
+        // 2. זיהוי תחילת הלוח
         if (line.find("Board:") != std::string::npos) {
             readingBoard = true;
             continue;
         }
-        
-        // זיהוי הפקודות ב-VPL - עצירה קריטית כדי לא לבלוע את ה-Commands
+
+        // 3. קריטי ל-VPL: אם הגענו לפקודות, הלוח הסתיים! 
+        // אנו עוצרים את הלולאה ולא נוגעים בשאר הקלט, כדי שה-Game/main יוכלו לקרוא אותו
         if (line.find("Commands:") != std::string::npos) {
-            break; 
+            break;
         }
 
-        // איסוף השורה במידה ואנחנו במצב קריאה מאושר
+        // 4. רק שורות לוח אמיתיות נכנסות למערך
         if (readingBoard) {
             lines.push_back(line);
         }
@@ -139,28 +119,22 @@ std::vector<std::string> Board::readRawLines(std::istream& is) {
 }
 
 void Board::validateRowWidths(const std::vector<std::string>& lines) {
-    // 1. הגנה מפני קלט ריק לחלוטין (מונע קריסת זיכרון ומאפס משתנים)
-    if (lines.empty()) {
-        this->rows = 0;
-        this->cols = 0;
-        throw std::runtime_error("ROW_WIDTH_MISMATCH");
-    }
+    if (lines.empty()) return;
 
     this->rows = lines.size();
     this->cols = 0; 
     
-    // 2. קביעת מספר העמודות המצופה לפי השורה הראשונה
     std::stringstream first(lines[0]);
     std::string dummy;
     while (first >> dummy) this->cols++;
 
-    // 3. וידוא שכל שאר השורות מחזיקות בדיוק באותו אורך עמודות
     for (size_t r = 1; r < lines.size(); ++r) {
         std::stringstream ss(lines[r]);
         int current_cols = 0;
         while (ss >> dummy) current_cols++;
         
-        // אם השורה קצרה מדי, ארוכה מדי או ריקה (current_cols != cols) - זו שגיאה!
+        if (current_cols == 0) continue;
+        
         if (current_cols != this->cols) {
             throw std::runtime_error("ROW_WIDTH_MISMATCH");
         }

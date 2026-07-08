@@ -1,5 +1,4 @@
-#ifndef POSITION_H
-#define POSITION_H
+#pragma once
 
 struct Position {
     int row;
@@ -7,4 +6,3 @@ struct Position {
     Position(int r, int c) : row(r), col(c) {}
 };
 
-#endif // POSITION_H

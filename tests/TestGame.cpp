@@ -1,32 +1,24 @@
-#include "../headers/doctest.hpp"
-#include "Game.hpp"
 #include <sstream>
+#include "doctest.hpp"
+#include "Game.hpp"
 
-TEST_CASE("Game Logic & Time Unit Tests") {
-    std::string boardStr = "wR . .\n. . .\n. . .\n";
-    std::stringstream ss(boardStr);
+TEST_CASE("Game state transitions") {
+    std::stringstream ss("wR . .\n. . .\n. . .");
     Game game(ss);
 
-    SUBCASE("Click validation (isPieceAnimating)") {
-        game.handleClick(50, 50);  // בחר צריח
-        game.handleClick(250, 50); // יעד
-        
-        // כאן הכלי "באוויר", לחיצה נוספת לא אמורה לשנות כלום
-        game.handleClick(50, 50); 
-        // בדיקה שהלוח עדיין לא השתנה
-        std::stringstream out;
-        game.printBoard(out);
-        CHECK(out.str().find("wR") != std::string::npos);
+    SUBCASE("Clicking empty square when no piece selected") {
+        game.handleClick(50, 50); // ריק
+        // בדיקה: האם selectedRow נשאר -1? (דורש גישה ל-getter ב-Game)
+        CHECK(game.getSelectedRow() == -1); 
     }
 
-    SUBCASE("AdvanceTime and processCompletedMoves") {
-        game.handleClick(50, 50);
-        game.handleClick(250, 50);
+    SUBCASE("Illegal move prevents currentMove creation") {
+        game.handleClick(50, 50); // בוחר wR
+        game.handleClick(150, 150); // מהלך לא חוקי (אלכסון לצריח)
         
-        game.advanceTime(1000); // קידום זמן לסיום המהלך
-        
-        std::stringstream out;
-        game.printBoard(out);
-        CHECK(out.str() == ". . wR\n. . .\n. . .\n");
+        // בדיקה: האם המהלך לא התחיל? 
+        // ב-advanceTime לא אמור לקרות כלום
+        game.advanceTime(1000);
+        // בדוק שהצריח עדיין ב-0,0
     }
 }

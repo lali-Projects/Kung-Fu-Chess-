@@ -10,8 +10,7 @@ public:
     static constexpr int CELL_SIZE_PX = 100;
     
     // זמן ברירת המחדל (במילישניות) שלוקח לכלי להגיע למשבצת היעד
-    static constexpr int DEFAULT_TRAVEL_TIME_MS = 1000;
-    
+static constexpr int DEFAULT_TRAVEL_TIME_MS = 1000;
     // שעון התחלת המשחק
     static constexpr int INITIAL_TIME_MS = 0;
     

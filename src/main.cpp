@@ -1,64 +1,13 @@
-#include "Board.hpp"
 #include <iostream>
-#include "Game.hpp"
+#include <string>
+#include <sstream>
+#include "Game.hpp" // ודא שכל הקבצים כלולים נכון
 
 int main() {
-    // איטרציה1
-    // Board board(std::cin);
-
-    // std::cout << board;
-    //איטרציה 2
-//    Game game(std::cin);
-
-//     std::string command;
-//     while (std::cin >> command) {
-//         if (command == "click") {
-//             int x, y;
-//             std::cin >> x >> y;
-//             game.handleClick(x, y);
-//         } 
-//         else if (command == "wait") {
-//             int ms;
-//             std::cin >> ms;
-//             game.advanceTime(ms);
-//         } 
-//         else if (command == "print") {
-//             std::string subCommand;
-//             std::cin >> subCommand; // קריאת המילה "board"
-//             if (subCommand == "board") {
-//                 game.printBoard(std::cout);
-//             }
-//         }
-//     }
-//  איטרציה 3
-//     Game game(std::cin);
-
-//     std::string command;
-//     // לולאה שקוראת פקודות טקסטואליות עד לסיום הקלט
-//     while (std::cin >> command) {
-//         if (command == "click") {
-//             int x, y;
-//             std::cin >> x >> y;
-//             game.handleClick(x, y);
-//         } 
-//         else if (command == "wait") {
-//             int ms;
-//             std::cin >> ms;
-//             game.advanceTime(ms);
-//         } 
-//         else if (command == "print") {
-//             std::string subCommand;
-//             std::cin >> subCommand; // קריאת המילה "board" שאחרי ה-print
-//             if (subCommand == "board") {
-//                 game.printBoard(std::cout);
-//             }
-//         }
-//     }
-
-Game game(std::cin);
+    // 1. יצירת המשחק מהקלט (הלוח הראשוני)
+    Game game(std::cin);
 
     std::string command;
-    // לולאה שקוראת פקודות טקסטואליות עד לסיום הקלט
     while (std::cin >> command) {
         if (command == "click") {
             int x, y;
@@ -68,12 +17,12 @@ Game game(std::cin);
         else if (command == "wait") {
             int ms;
             std::cin >> ms;
-            game.advanceTime(ms);
+            game.advanceTime(ms); // כאן הקסם של איטרציה 6 קורה
         } 
         else if (command == "print") {
-            std::string subCommand;
-            std::cin >> subCommand; // קריאת המילה "board" שאחרי ה-print
-            if (subCommand == "board") {
+            std::string sub;
+            std::cin >> sub; // קורא את ה-"board"
+            if (sub == "board") {
                 game.printBoard(std::cout);
             }
         }

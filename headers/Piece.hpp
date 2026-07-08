@@ -1,5 +1,5 @@
-#ifndef PIECE_H
-#define PIECE_H
+#pragma once
+
 
 #include <string>
 #include <cmath>
@@ -125,5 +125,3 @@ public:
         return false;
     }
 };
-
-#endif // PIECE_H

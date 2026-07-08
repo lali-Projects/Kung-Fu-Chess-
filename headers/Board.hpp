@@ -1,6 +1,4 @@
-#ifndef BOARD_H
-#define BOARD_H
-
+#pragma once
 #include <vector>
 #include <memory>
 #include <iostream>
@@ -30,5 +28,3 @@ public:
     
     friend std::ostream& operator<<(std::ostream& os, const Board& board);
 };
-
-#endif // BOARD_H

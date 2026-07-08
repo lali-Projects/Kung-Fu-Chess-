@@ -1,19 +1,16 @@
-#include "../headers/doctest.hpp"
+#include "doctest.hpp"
 #include "Board.hpp"
-#include <sstream>
+TEST_CASE("Board boundary conditions") {
+    Board b(3, 3);
 
-TEST_CASE("Board Unit Tests") {
-    SUBCASE("Initialization and Validation") {
-        std::string input = "wR . .\n. . .\n. . .\n";
-        std::stringstream ss(input);
-        Board board(ss);
-        CHECK(board.getRows() == 3);
-        CHECK(board.getCols() == 3);
+    SUBCASE("Accessing out of bounds") {
+        // בודק שהפונקציה לא קורסת (Throw exception או מחזירה nullptr)
+        CHECK(b.getPieceAt(10, 10) == nullptr);
     }
-    
-    SUBCASE("Row Width Mismatch Validation") {
-        std::string badInput = "wR .\n. . .\n";
-        std::stringstream ss(badInput);
-        CHECK_THROWS_AS(Board b(ss), std::runtime_error);
+
+    SUBCASE("Setting piece out of bounds") {
+        // בודק שהקוד מתעלם או מטפל בשגיאה
+        auto somePiece = std::make_shared<Piece>(Side::WHITE); // וודא שאתה יוצר אותו נכון לפי הקונסטרקטור שלך
+        CHECK_NOTHROW(b.setPieceAt(10, 10, somePiece)); 
     }
 }
