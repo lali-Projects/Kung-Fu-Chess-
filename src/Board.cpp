@@ -22,8 +22,7 @@ Board::Board(std::istream& is) {
         while (ss >> token && c < this->cols) {
             if (token != ".") {
                 if (!isValidToken(token)) {
-                     std::cout << "ERROR UNKNOWN_TOKEN\n";
-                    exit(0);
+                   throw std::runtime_error("UNKNOWN_TOKEN");
                 }
                 Side side = (token[0] == 'w') ? Side::WHITE : Side::BLACK;
                 char pieceChar = token[1];
@@ -90,14 +89,32 @@ bool Board::isPathClear(int fromR, int fromC, int toR, int toC) const {
 std::vector<std::string> Board::readRawLines(std::istream& is) {
     std::vector<std::string> lines;
     std::string line;
-    
+    bool readingBoard = false;
+
+    // קריאת שורות עד שנגמר הקלט או עד שיוצאים מפורשות
     while (std::getline(is, line)) {
+        // 1. ניקוי שורות ריקות או רווחים מיותרים
         if (line.empty()) continue;
         if (line.find_first_not_of(" \t\r\n") == std::string::npos) continue;
-        if (line.find("Board:") != std::string::npos) continue;
-        
-        lines.push_back(std::move(line));
+
+        // 2. זיהוי תחילת הלוח
+        if (line.find("Board:") != std::string::npos) {
+            readingBoard = true;
+            continue;
+        }
+
+        // 3. קריטי ל-VPL: אם הגענו לפקודות, הלוח הסתיים! 
+        // אנו עוצרים את הלולאה ולא נוגעים בשאר הקלט, כדי שה-Game/main יוכלו לקרוא אותו
+        if (line.find("Commands:") != std::string::npos) {
+            break;
+        }
+
+        // 4. רק שורות לוח אמיתיות נכנסות למערך
+        if (readingBoard) {
+            lines.push_back(line);
+        }
     }
+    
     return lines;
 }
 
